@@ -49,7 +49,20 @@ const cartReducer = (state, action) => {
         ),
       }
       return updatedState
-    
+    case UPDATE_ITEM_QUANTITY:
+      // Set the quantity to the new value (not added to the old one)
+      const currentItem = state.itemsById[payload._id]
+      if (!currentItem) return state
+      return {
+        ...state,
+        itemsById: {
+          ...state.itemsById,
+          [payload._id]: {
+            ...currentItem,
+            quantity: payload.quantity,
+          },
+        },
+      }
     default:
       return state
   }
@@ -69,14 +82,22 @@ const CartProvider = ({ children }) => {
     dispatch({ type: ADD_ITEM, payload: product })
   }
 
-  // todo Update the quantity of an item in the cart
+  // Update the quantity of an item in the cart
   const updateItemQuantity = (productId, quantity) => {
-    // todo
+    // Dropping below 1 removes the item from the cart
+    if (quantity < 1) {
+      dispatch({ type: REMOVE_ITEM, payload: { _id: productId } })
+      return
+    }
+    dispatch({ type: UPDATE_ITEM_QUANTITY, payload: { _id: productId, quantity } })
   }
 
-  // todo Get the total price of all items in the cart
+  // Get the total price of all items in the cart
   const getCartTotal = () => {
-    // todo
+    return getCartItems().reduce(
+      (total, item) => total + item.price * item.quantity,
+      0
+    )
   }
 
   const getCartItems = () => {
